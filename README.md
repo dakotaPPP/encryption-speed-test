@@ -8,6 +8,43 @@ The benchmark compares:
 - **Symmetric AEAD Algorithms**: AES-GCM (with hardware acceleration support) vs ChaCha20-Poly1305
 - **End-to-End Encryption**: RSA or X25519 key exchange + Ed25519 signatures + AEAD content protection
 
+## Key Findings
+
+Based on typical benchmark results:
+
+### Symmetric AEAD Performance
+- **AES-GCM-128** generally outperforms AES-GCM-256 and ChaCha20-Poly1305, especially on systems with hardware acceleration (AES-NI)
+- **Throughput scales with message size** - larger messages achieve better throughput per core
+- **AES-GCM benefits significantly from hardware acceleration** when available
+
+![Symmetric AEAD Throughput Comparison](results/symmetric_throughput_comparison.png)
+
+![Throughput Heatmap](results/throughput_heatmap.png)
+
+### Key Generation Performance
+- **X25519 and Ed25519** are orders of magnitude faster than RSA:
+  - X25519: ~0.025 ms (typical)
+  - Ed25519: ~0.025 ms (typical)
+  - RSA-2048: ~32 ms (typical)
+  - RSA-4096: ~340 ms (typical)
+- **RSA key generation is CPU-intensive** and scales poorly with key size
+
+![Key Generation Comparison](results/key_generation_comparison.png)
+
+### Handshake Latency
+- **X25519-based handshakes are dramatically faster** than RSA:
+  - X25519 + AES-128-GCM: ~0.25 ms (typical for 1MB)
+  - RSA-2048 + AES-128-GCM: ~36 ms (typical for 1MB)
+  - RSA-4096 + AES-128-GCM: ~330 ms (typical for 1MB)
+- **X25519 is ~1000x faster than RSA-4096** for key exchange
+- **Message size has minimal impact on handshake time** (most time is spent in key exchange, not encryption)
+
+![Handshake Latency Comparison](results/handshake_latency_comparison.png)
+
+![Handshake Latency - 1MB Focused View](results/handshake_latency_1mb_focused.png)
+
+The focused view clearly demonstrates the massive performance advantage of X25519 over RSA-based key exchange methods.
+
 ## Algorithms Tested
 
 ### Symmetric AEAD
@@ -52,43 +89,6 @@ The benchmark compares:
   - **Handshake time**: Complete key exchange + signature + AEAD setup (first round trip)
   - **End-to-end time**: Handshake + first data message encryption/decryption
 - **Iterations**: 20 runs per configuration
-
-## Key Findings
-
-Based on typical benchmark results:
-
-### Symmetric AEAD Performance
-- **AES-GCM-128** generally outperforms AES-GCM-256 and ChaCha20-Poly1305, especially on systems with hardware acceleration (AES-NI)
-- **Throughput scales with message size** - larger messages achieve better throughput per core
-- **AES-GCM benefits significantly from hardware acceleration** when available
-
-![Symmetric AEAD Throughput Comparison](results/symmetric_throughput_comparison.png)
-
-![Throughput Heatmap](results/throughput_heatmap.png)
-
-### Key Generation Performance
-- **X25519 and Ed25519** are orders of magnitude faster than RSA:
-  - X25519: ~0.025 ms (typical)
-  - Ed25519: ~0.025 ms (typical)
-  - RSA-2048: ~32 ms (typical)
-  - RSA-4096: ~340 ms (typical)
-- **RSA key generation is CPU-intensive** and scales poorly with key size
-
-![Key Generation Comparison](results/key_generation_comparison.png)
-
-### Handshake Latency
-- **X25519-based handshakes are dramatically faster** than RSA:
-  - X25519 + AES-128-GCM: ~0.25 ms (typical for 1MB)
-  - RSA-2048 + AES-128-GCM: ~36 ms (typical for 1MB)
-  - RSA-4096 + AES-128-GCM: ~330 ms (typical for 1MB)
-- **X25519 is ~1000x faster than RSA-4096** for key exchange
-- **Message size has minimal impact on handshake time** (most time is spent in key exchange, not encryption)
-
-![Handshake Latency Comparison](results/handshake_latency_comparison.png)
-
-![Handshake Latency - 1MB Focused View](results/handshake_latency_1mb_focused.png)
-
-The focused view clearly demonstrates the massive performance advantage of X25519 over RSA-based key exchange methods.
 
 ## Results Files
 
